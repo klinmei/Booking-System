@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BCBP Cordova Chapter Booking System </title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #dce2ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --amber-bg: #fef3c7;
+    --amber-border: #f59e0b;
+    --amber-text: #92400e;
+    --green-bg: #dcfce7;
+    --green-text: #166534;
+    --red-bg: #fee2e2;
+    --red-text: #991b1b;
+    --pending-bg: #e0f2fe;
+    --pending-text: #075985;
+    --purple-bg: #f3e8ff;
+    --purple-text: #6b21a8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 1.15rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  header p {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+  .header-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .session-pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: #334155; color: #fff; }
+  .btn-secondary:hover { background: #475569; }
+  .btn-logout { background: #dc2626; color: #fff; padding: 0.45rem 0.85rem; font-size: 0.8rem; }
+  .btn-logout:hover { background: #b91c1c; }
+  .btn-approve { background: #16a34a; color: #fff; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+  .btn-approve:hover { background: #15803d; }
+  .btn-reject { background: #dc2626; color: #fff; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+  .btn-reject:hover { background: #b91c1c; }
+  .btn-reset { background: #e2e8f0; color: #334155; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+  .btn-danger-sm { background: #fee2e2; color: #991b1b; padding: 0.25rem 0.55rem; font-size: 0.75rem; }
+  .btn-danger-sm:hover { background: #fecaca; }
+
+  .container {
+    max-width: 1240px;
+    margin: 1.5rem auto;
+    padding: 0 1.25rem;
+  }
+
+  /* Login Overlay / Screen */
+  .login-wrapper {
+    max-width: 480px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  }
+  .login-card h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.3rem;
+  }
+  .login-card .subtitle {
+    margin: 0 0 1.25rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .cred-hint {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 0.8rem 0.95rem;
+    margin-top: 1.1rem;
+    font-size: 0.78rem;
+    color: #334155;
+  }
+  .cred-hint strong { display: block; margin-bottom: 0.3rem; color: #0f172a; }
+  .cred-hint code {
+    background: #e2e8f0;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Highlighted Policy Banner */
+  .policy-banner {
+    background: var(--amber-bg);
+    border: 2px solid var(--amber-border);
+    border-left-width: 8px;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    color: var(--amber-text);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.15);
+  }
+  .policy-icon { font-size: 1.5rem; line-height: 1; }
+  .policy-banner strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+    color: #78350f;
+  }
+
+  /* Fixed Schedule Info Box */
+  .fixed-schedule-banner {
+    background: var(--purple-bg);
+    border: 1px solid #d8b4fe;
+    border-left: 6px solid #7e22ce;
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1.5rem;
+    color: var(--purple-text);
+    font-size: 0.88rem;
+  }
+  .fixed-schedule-banner strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+    color: #581c87;
+  }
+  .fixed-schedule-banner ul {
+    margin: 0.25rem 0 0 1.2rem;
+    padding: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 1.5rem;
+  }
+  .card h2 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-group { margin-bottom: 0.9rem; }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+  input[readonly] {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .helper-text {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  .lead-status {
+    margin-top: 0.45rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .lead-ok { background: var(--green-bg); color: var(--green-text); }
+  .lead-warn { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+  .lead-err { background: var(--red-bg); color: var(--red-text); }
+
+  /* Approver Status Bar */
+  .approver-toolbar {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+  .tab.active {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #334155;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .badge-pending { background: var(--pending-bg); color: var(--pending-text); }
+  .badge-approved { background: var(--green-bg); color: var(--green-text); }
+  .badge-rejected { background: var(--red-bg); color: var(--red-text); }
+  .badge-role-approver { background: #fef3c7; color: #92400e; }
+  .badge-role-requester { background: #e0f2fe; color: #075985; }
+  .badge-lead {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid var(--amber-border);
+    margin-top: 0.25rem;
+  }
+  .approver-tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3730a3;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 5px;
+    font-size: 0.78rem;
+  }
+  .audit-note {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>BCBP Cordova Chapter Booking System</h1>
+    <p>Individual User Credentials &bull; 3–5 Day Advance Policy &bull; Approver: Edsel Ayag (Chapter Head) / Unit Heads</p>
+  </div>
+  <div class="header-actions hidden" id="headerControls">
+    <span class="session-pill" id="sessionUserBadge"></span>
+    <button class="btn-secondary" onclick="exportCSV()">Export CSV</button>
+    <button class="btn-secondary" onclick="exportJSON()">Backup JSON</button>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-wrapper">
+  <div class="login-card">
+    <h2>Individual Account Login</h2>
+    <p class="subtitle">Sign in with your assigned personal username and password.</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginUsername">Username *</label>
+        <input type="text" id="loginUsername" placeholder="e.g., edsel.ayag or klin.dahil" autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password *</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
+      </div>
+      <div id="loginError" class="lead-status lead-err hidden" style="margin-bottom:0.85rem;"></div>
+      <button type="submit" class="btn-primary" style="width:100%;">Sign In</button>
+    </form>
+
+    <div class="cred-directory hidden" id="loginCredentialDirectory" >
+      <strong>Sample Individual User Accounts:</strong>
+      <div id="sampleAccountsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION VIEW -->
+<div id="appView" class="container hidden">
+  <!-- Highlighted 3-5 Day Advance Booking Requirement -->
+  <div class="policy-banner" role="alert">
+    <div class="policy-icon">&#9888;&#65039;</div>
+    <div>
+      <strong>Mandatory 3–5 Day Advance Booking Requirement</strong>
+      All facility and venue reservations must be submitted <strong>at least 3 to 5 days prior</strong> to the event date (minimum 3 full calendar days in advance; 5+ days recommended). Requests with fewer than 3 days lead time are automatically blocked.
+    </div>
+  </div>
+
+  <!-- Year-Round Blocked Fixed Schedules -->
+  <div class="fixed-schedule-banner">
+    <strong>&#128274; Blocked Fixed Schedules (Applied Year-Round Across All Venues)</strong>
+    <ul>
+      <li><strong>Every Wednesday &amp; Friday:</strong> Practice Music Ministry — <strong>7:00 PM to 10:00 PM</strong> (Blocked)</li>
+      <li><strong>Every Saturday:</strong> Intercessory Schedule — <strong>6:00 PM to 8:00 PM</strong> (Blocked)</li>
+    </ul>
+  </div>
+
+  <div class="grid">
+    <!-- Left Column: Booking Request Form -->
+    <div>
+      <section class="card">
+        <h2> Venue / Facility Request</h2>
+        <form id="bookingForm">
+          <div class="form-group">
+            <label for="requesterName">Requester Full Name *</label>
+            <input type="text" id="requesterName" readonly />
+            <div class="helper-text">Automatically linked to your logged-in user account.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="department">BCBP Group *</label>
+            <input type="text" id="department" required />
+          </div>
+
+          <div class="form-group">
+            <label for="venueSelect">Facility / Venue *</label>
+            <select id="venueSelect" required>
+              <option value="BCBP Office">BCBP Office</option>
+              <option value="KMFEvents Place">KMFEvents Place </option>
+              <option value="IAU">IAU </option>
+              <option value="Others">Others </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="eventDate">Event Date (3–5 Days Advance Required) *</label>
+            <input type="date" id="eventDate" required />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="startTime">Start Time *</label>
+              <input type="time" id="startTime" value="09:00" required />
+            </div>
+            <div class="form-group">
+              <label for="endTime">End Time *</label>
+              <input type="time" id="endTime" value="12:00" required />
+            </div>
+          </div>
+
+          <div id="leadTimeFeedback" class="lead-status lead-ok" style="margin-bottom:0.9rem;">
+            Select an event date and time to verify 3–5 day lead time and fixed schedule availability.
+          </div>
+
+          <div class="form-group">
+            <label for="assignedApprover">Designated Approver Authority *</label>
+            <input type="text" id="assignedApprover" value="Edsel Ayag (Chapter Head) alternative Unit Heads" readonly />
+            <div class="helper-text">Can be approved by Edsel Ayag (Chapter Head) or any designated Unit Head account.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="purpose">Event Purpose &amp; Setup Notes *</label>
+            <textarea id="purpose" rows="3" placeholder="Music Ministry Practice..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Submit Facility Booking Request</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Right Column: Approver Queue & User Account Management -->
+    <div>
+      <section class="card">
+        <h2>Approval Queue &amp; Booking Log</h2>
+
+        <div class="approver-toolbar">
+          <div>
+            <strong>Approving Authority:</strong>
+            <span class="approver-tag">Edsel Ayag (Chapter Head) alternative Unit Heads</span>
+          </div>
+          <div id="approverModeIndicator" style="font-weight:600; color:#334155;"></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-filter="ALL" onclick="setFilter('ALL', this)">All Requests</button>
+          <button class="tab" data-filter="MY_REQUESTS" onclick="setFilter('MY_REQUESTS', this)">My Submissions</button>
+          <button class="tab" data-filter="Pending" onclick="setFilter('Pending', this)">Pending</button>
+          <button class="tab" data-filter="Approved" onclick="setFilter('Approved', this)">Approved</button>
+          <button class="tab" data-filter="Rejected" onclick="setFilter('Rejected', this)">Rejected</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Venue &amp; Schedule</th>
+                <th>Requester &amp; Purpose</th>
+                <th>Approver Authority</th>
+                <th>Status &amp; Named Sign-Off</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- User Account Directory & Management (Visible to Chapter Head / Unit Heads) -->
+      <section class="card hidden" id="accountManagerCard">
+        <h2>
+          <span>User Accounts (Requesters &amp; Unit Heads)</span>
+          <span style="font-size:0.78rem; font-weight:500; color:#64748b;">Chapter Head / Unit Head Access</span>
+        </h2>
+
+        <form id="addUserForm" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.9rem; margin-bottom:1rem;">
+          <div class="row-2">
+            <div class="form-group">
+              <label for="newUserFullName">Full Name &amp; Title *</label>
+              <input type="text" id="newUserFullName" placeholder="e.g., Carlo Zosa (Unit Head)" required />
+            </div>
+            <div class="form-group">
+              <label for="newUserUnit">BCBP Group *</label>
+              <input type="text" id="newUserUnit" placeholder="e.g., Unit 2 / Music Ministry" required />
+            </div>
+          </div>
+          <div class="row-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserRole">Role *</label>
+              <select id="newUserRole" required>
+                <option value="requester">Requester</option>
+                <option value="approver">Approver (Unit Head)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserUsername">Username *</label>
+              <input type="text" id="newUserUsername" placeholder="e.g., carlo.zosa" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserPassword">Password *</label>
+              <input type="text" id="newUserPassword" placeholder="Set password" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:0.8rem;">+ Create Individual Account</button>
+        </form>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Full Name &amp; Title</th>
+                <th>BCBP Group</th>
+                <th>Role</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'facility_booking_system_v3';
+  const USERS_KEY = 'facility_booking_users_v3';
+  const SESSION_KEY = 'facility_booking_session_v3';
+
+  const APPROVER_AUTHORITY_LABEL = 'Edsel Ayag (Chapter Head) alternative Unit Heads';
+
+  // Default Individual User Accounts (Each Requester and Unit Head has their own username & password)
+  const DEFAULT_USERS = [
+    {
+      username: 'edsel.ayag',
+      password: 'head2026',
+      fullName: 'Edsel Ayag (Chapter Head)',
+      unit: 'Chapter Head',
+      role: 'approver'
+    },
+    {
+      username: 'elmer.tajanlangit',
+      password: 'unit12026',
+      fullName: 'Unit Head 1 (Alternative Approver)',
+      unit: 'Unit Head 1',
+      role: 'approver'
+    },
+    {
+      username: 'jo.cayude',
+      password: 'unit22026',
+      fullName: 'Unit Head 2 (Alternative Approver)',
+      unit: 'Unit Head 2',
+      role: 'approver'
+    },
+    {
+      username: 'klin.dahil',
+      password: 'klin2026',
+      fullName: 'Klin Dahil',
+      unit: 'Action Group Leader',
+      role: 'requester'
+    },
+    {
+      username: 'mariafel.dahil',
+      password: 'mei2026',
+      fullName: 'Mariafel Dahil',
+      unit: 'Action Group Leader',
+      role: 'requester'
+    },
+    {
+      username: 'ejie.opolentisima',
+      password: 'ejie2026',
+      fullName: 'Ejie Opolentisima',
+      unit: 'Music Ministry Member',
+      role: 'requester'
+    }
+  ];
+
+  // Fixed Year-Round Blocked Schedules (0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed, 4 = Thu, 5 = Fri, 6 = Sat)
+  const FIXED_SCHEDULES = [
+    {
+      venue: 'ALL',
+      daysOfWeek: [3, 5], // Every Wednesday (3) and Friday (5)
+      startTime: '19:00', // 7:00 PM
+      endTime: '22:00',   // 10:00 PM
+      reason: 'Practice Music Ministry (7:00 PM – 10:00 PM)'
+    },
+    {
+      venue: 'ALL',
+      daysOfWeek: [6],    // Every Saturday (6)
+      startTime: '18:00', // 6:00 PM
+      endTime: '20:00',   // 8:00 PM
+      reason: 'Intercessory Schedule (6:00 PM – 8:00 PM)'
+    }
+  ];
+
+  let users = JSON.parse(localStorage.getItem(USERS_KEY)) || DEFAULT_USERS;
+  let currentSession = JSON.parse(sessionStorage.getItem(SESSION_KEY)) || null;
+  let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || seedSampleData();
+  let currentFilter = 'ALL';
+
+  function addDaysISO(days) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function seedSampleData() {
+    return [
+      {
+        id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+        requesterUsername: 'mariafel.dahil',
+        requesterName: 'Mariafel Dahil',
+        department: 'Action Group',
+        venue: 'BCBP Office',
+        eventDate: addDaysISO(5),
+        startTime: '09:00',
+        endTime: '12:00',
+        leadDays: 5,
+        assignedApprover: APPROVER_AUTHORITY_LABEL,
+        purpose: 'Action Group Meeting',
+        status: 'Pending',
+        decisionBy: null,
+        decisionUsername: null,
+        decisionAt: null,
+        decisionNote: ''
+      }
+    ];
+  }
+
+  function saveBookings() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  }
+
+  function saveUsers() {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    renderSampleLoginDirectory();
+  }
+
+  function renderSampleLoginDirectory() {
+    const container = document.getElementById('sampleAccountsList');
+    if (!container) return;
+    container.innerHTML = users.map(u => {
+      const roleLabel = u.role === 'approver' ? 'Approver' : 'Requester';
+      return `&bull; <strong>${escapeHtml(u.fullName)}</strong> (${roleLabel}): User <code>${escapeHtml(u.username)}</code> / Pass <code>${escapeHtml(u.password)}</code>`;
+    }).join('<br/>');
+  }
+
+  // Handle Individual User Login
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const usernameInput = document.getElementById('loginUsername').value.trim().toLowerCase();
+    const passwordInput = document.getElementById('loginPassword').value;
+    const errorBox = document.getElementById('loginError');
+
+    const matchedUser = users.find(
+      u => u.username.toLowerCase() === usernameInput && u.password === passwordInput
+    );
+
+    if (!matchedUser) {
+      errorBox.textContent = 'Invalid username or password. Please check your individual credentials.';
+      errorBox.classList.remove('hidden');
+      return;
+    }
+
+    errorBox.classList.add('hidden');
+    currentSession = {
+      username: matchedUser.username,
+      fullName: matchedUser.fullName,
+      unit: matchedUser.unit,
+      role: matchedUser.role
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+    applySessionUI();
+  });
+
+  function logout() {
+    currentSession = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('loginForm').reset();
+    applySessionUI();
+  }
+
+  function applySessionUI() {
+    const loginView = document.getElementById('loginView');
+    const appView = document.getElementById('appView');
+    const headerControls = document.getElementById('headerControls');
+    const accountCard = document.getElementById('accountManagerCard');
+
+    if (!currentSession) {
+      loginView.classList.remove('hidden');
+      appView.classList.add('hidden');
+      headerControls.classList.add('hidden');
+      renderSampleLoginDirectory();
+      return;
+    }
+
+    loginView.classList.add('hidden');
+    appView.classList.remove('hidden');
+    headerControls.classList.remove('hidden');
+
+    const badge = document.getElementById('sessionUserBadge');
+    const modeIndicator = document.getElementById('approverModeIndicator');
+
+    document.getElementById('requesterName').value = currentSession.fullName;
+    document.getElementById('department').value = currentSession.unit || '';
+
+    if (currentSession.role === 'approver') {
+      badge.textContent = `Approver: ${currentSession.fullName} (@${currentSession.username})`;
+      modeIndicator.innerHTML = `<span style="color:#166534;">&#10003; Signed in as ${escapeHtml(currentSession.fullName)} (Can Approve / Reject)</span>`;
+      accountCard.classList.remove('hidden');
+      renderUsersTable();
+    } else {
+      badge.textContent = `Requester: ${currentSession.fullName} (@${currentSession.username})`;
+      modeIndicator.innerHTML = `<span style="color:#64748b;">&#128274; Requester View (Chapter Head / Unit Head Login Required to Approve)</span>`;
+      accountCard.classList.add('hidden');
+    }
+
+    updateValidationUI();
+    renderTable();
+  }
+
+  // Add New Individual User Account (Approver / Chapter Head only)
+  document.getElementById('addUserForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!currentSession || currentSession.role !== 'approver') return;
+
+    const fullName = document.getElementById('newUserFullName').value.trim();
+    const unit = document.getElementById('newUserUnit').value.trim();
+    const role = document.getElementById('newUserRole').value;
+    const username = document.getElementById('newUserUsername').value.trim().toLowerCase();
+    const password = document.getElementById('newUserPassword').value.trim();
+
+    if (users.some(u => u.username.toLowerCase() === username)) {
+      alert(`Username "${username}" already exists. Choose a unique username.`);
+      return;
+    }
+
+    users.push({ username, password, fullName, unit, role });
+    saveUsers();
+    this.reset();
+    renderUsersTable();
+  });
+
+  function deleteUser(username) {
+    if (!currentSession || currentSession.role !== 'approver') return;
+    if (username === currentSession.username) {
+      alert('You cannot delete your own currently logged-in account.');
+      return;
+    }
+    if (!confirm(`Remove user account "${username}"?`)) return;
+    users = users.filter(u => u.username !== username);
+    saveUsers();
+    renderUsersTable();
+  }
+
+  function renderUsersTable() {
+    const tbody = document.getElementById('usersTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = users.map(u => {
+      const roleBadge = u.role === 'approver'
+        ? '<span class="badge badge-role-approver">Approver (Head)</span>'
+        : '<span class="badge badge-role-requester">Requester</span>';
+      return `
+        <tr>
+          <td><strong>${escapeHtml(u.fullName)}</strong></td>
+          <td>${escapeHtml(u.unit)}</td>
+          <td>${roleBadge}</td>
+          <td><code>${escapeHtml(u.username)}</code></td>
+          <td><code>${escapeHtml(u.password)}</code></td>
+          <td>
+            ${u.username === currentSession.username
+              ? '<span class="audit-note">Current User</span>'
+              : `<button class="btn-danger-sm" onclick="deleteUser('${escapeHtml(u.username)}')">Remove</button>`}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function calculateLeadDays(dateStr) {
+    if (!dateStr) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function checkFixedScheduleConflict(venue, eventDate, startTime, endTime) {
+    if (!eventDate || !startTime || !endTime) return null;
+    const [y, m, d] = eventDate.split('-').map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    const dayOfWeek = dateObj.getDay();
+
+    return FIXED_SCHEDULES.find(rule => {
+      const venueMatch = rule.venue === 'ALL' || rule.venue === venue;
+      if (!venueMatch) return false;
+      if (!rule.daysOfWeek.includes(dayOfWeek)) return false;
+      return !(endTime <= rule.startTime || startTime >= rule.endTime);
+    }) || null;
+  }
+
+  function updateValidationUI() {
+    const dateVal = document.getElementById('eventDate').value;
+    const venueVal = document.getElementById('venueSelect').value;
+    const startVal = document.getElementById('startTime').value;
+    const endVal = document.getElementById('endTime').value;
+    const feedback = document.getElementById('leadTimeFeedback');
+
+    const days = calculateLeadDays(dateVal);
+    if (days === null) {
+      feedback.className = 'lead-status lead-ok';
+      feedback.textContent = 'Select an event date and time to verify 3–5 day lead time and fixed schedule availability.';
+      return;
+    }
+
+    if (days < 3) {
+      feedback.className = 'lead-status lead-err';
+      feedback.textContent = `Blocked (${days} day(s) notice): Minimum 3–5 days advance booking required.`;
+      return;
+    }
+
+    if (endVal <= startVal) {
+      feedback.className = 'lead-status lead-err';
+      feedback.textContent = 'Invalid Time Range: End time must be later than start time.';
+      return;
+    }
+
+    const fixedBlock = checkFixedScheduleConflict(venueVal, dateVal, startVal, endVal);
+    if (fixedBlock) {
+      feedback.className = 'lead-status lead-err';
+      feedback.textContent = `Blocked by Year-Round Fixed Schedule: ${fixedBlock.reason}.`;
+      return;
+    }
+
+    if (days >= 3 && days <= 5) {
+      feedback.className = 'lead-status lead-warn';
+      feedback.textContent = `Available (${days} days advance): Meets the 3–5 day advance window and clears all fixed schedules.`;
+    } else {
+      feedback.className = 'lead-status lead-ok';
+      feedback.textContent = `Available (${days} days advance): Exceeds 3–5 day minimum notice and clears all fixed schedules.`;
+    }
+  }
+
+  ['eventDate', 'venueSelect', 'startTime', 'endTime'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateValidationUI);
+  });
+
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!currentSession) return;
+
+    const eventDate = document.getElementById('eventDate').value;
+    const startTime = document.getElementById('startTime').value;
+    const endTime = document.getElementById('endTime').value;
+    const venue = document.getElementById('venueSelect').value;
+    const leadDays = calculateLeadDays(eventDate);
+
+    if (leadDays < 3) {
+      alert('Policy Violation: Facility bookings require at least 3 to 5 days advance notice.');
+      return;
+    }
+
+    if (endTime <= startTime) {
+      alert('End time must be after start time.');
+      return;
+    }
+
+    const fixedBlock = checkFixedScheduleConflict(venue, eventDate, startTime, endTime);
+    if (fixedBlock) {
+      alert(`Blocked Fixed Schedule: Cannot book during ${fixedBlock.reason}.`);
+      return;
+    }
+
+    const approvedConflict = bookings.find(b =>
+      b.status === 'Approved' &&
+      b.venue === venue &&
+      b.eventDate === eventDate &&
+      !(endTime <= b.startTime || startTime >= b.endTime)
+    );
+
+    if (approvedConflict) {
+      alert(`Schedule Conflict: ${venue} is already approved on ${eventDate} from ${formatTime12(approvedConflict.startTime)} to ${formatTime12(approvedConflict.endTime)} (${approvedConflict.id}).`);
+      return;
+    }
+
+    const newBooking = {
+      id: 'BK-' + Math.floor(1000 + Math.random() * 9000),
+      requesterUsername: currentSession.username,
+      requesterName: currentSession.fullName,
+      department: document.getElementById('department').value.trim(),
+      venue,
+      eventDate,
+      startTime,
+      endTime,
+      leadDays,
+      assignedApprover: APPROVER_AUTHORITY_LABEL,
+      purpose: document.getElementById('purpose').value.trim(),
+      status: 'Pending',
+      decisionBy: null,
+      decisionUsername: null,
+      decisionAt: null,
+      decisionNote: ''
+    };
+
+    bookings.unshift(newBooking);
+    saveBookings();
+    this.reset();
+    document.getElementById('requesterName').value = currentSession.fullName;
+    document.getElementById('department').value = currentSession.unit || '';
+    document.getElementById('assignedApprover').value = APPROVER_AUTHORITY_LABEL;
+    document.getElementById('eventDate').value = addDaysISO(5);
+    updateValidationUI();
+    renderTable();
+  });
+
+  function processDecision(id, action) {
+    if (!currentSession || currentSession.role !== 'approver') {
+      alert('Approver Login Required: Only Edsel Ayag (Chapter Head) or an authorized Unit Head can approve or reject bookings.');
+      return;
+    }
+
+    const booking = bookings.find(b => b.id === id);
+    if (!booking) return;
+
+    const note = prompt(
+      `Decision by ${currentSession.fullName} (@${currentSession.username}) — Optional note for ${action.toUpperCase()} (${booking.id}):`,
+      ''
+    );
+    if (note === null) return;
+
+    booking.status = action;
+    booking.decisionBy = currentSession.fullName;
+    booking.decisionUsername = currentSession.username;
+    booking.decisionAt = new Date().toLocaleString();
+    booking.decisionNote = note.trim();
+    saveBookings();
+    renderTable();
+  }
+
+  function resetBooking(id) {
+    if (!currentSession || currentSession.role !== 'approver') {
+      alert('Approver Login Required to reopen a decided request.');
+      return;
+    }
+    const booking = bookings.find(b => b.id === id);
+    if (!booking) return;
+    booking.status = 'Pending';
+    booking.decisionBy = null;
+    booking.decisionUsername = null;
+    booking.decisionAt = null;
+    booking.decisionNote = '';
+    saveBookings();
+    renderTable();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  }
+
+  function formatTime12(time24) {
+    if (!time24) return '';
+    const [hStr, mStr] = time24.split(':');
+    let h = parseInt(hStr, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${mStr} ${ampm}`;
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('bookingsTableBody');
+    const isApprover = currentSession && currentSession.role === 'approver';
+
+    const filtered = bookings.filter(b => {
+      if (currentFilter === 'MY_REQUESTS') {
+        return currentSession && b.requesterUsername === currentSession.username;
+      }
+      if (currentFilter === 'ALL') return true;
+      return b.status === currentFilter;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No booking requests match the current filter.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(b => {
+      const badgeClass = b.status === 'Approved' ? 'badge-approved' : b.status === 'Rejected' ? 'badge-rejected' : 'badge-pending';
+      const auditHtml = b.decisionBy
+        ? `<div class="audit-note">Signed off by: <strong>${escapeHtml(b.decisionBy)}</strong> (@${escapeHtml(b.decisionUsername || '')})<br/>${escapeHtml(b.decisionAt)}${b.decisionNote ? '<br/>Note: "' + escapeHtml(b.decisionNote) + '"' : ''}</div>`
+        : `<div class="audit-note">Awaiting sign-off from <strong>${escapeHtml(APPROVER_AUTHORITY_LABEL)}</strong></div>`;
+
+      let actionCell = '';
+      if (!isApprover) {
+        actionCell = `<span class="audit-note">Approver login required</span>`;
+      } else if (b.status === 'Pending') {
+        actionCell = `
+          <div style="display:flex; flex-direction:column; gap:0.35rem;">
+            <button class="btn-approve" onclick="processDecision('${b.id}', 'Approved')">Approve</button>
+            <button class="btn-reject" onclick="processDecision('${b.id}', 'Rejected')">Reject</button>
+          </div>`;
+      } else {
+        actionCell = `<button class="btn-reset" onclick="resetBooking('${b.id}')">Reopen</button>`;
+      }
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(b.venue)}</strong><br/>
+            <span>${escapeHtml(b.eventDate)} &bull; ${formatTime12(b.startTime)} – ${formatTime12(b.endTime)}</span><br/>
+            <span class="badge badge-lead">${b.leadDays} days advance</span>
+          </td>
+          <td>
+            <strong>${escapeHtml(b.requesterName)}</strong> (@${escapeHtml(b.requesterUsername || 'user')})<br/>
+            <span>${escapeHtml(b.department)}</span><br/>
+            <span style="color:#475569;">${escapeHtml(b.purpose)}</span><br/>
+            <span class="audit-note">ID: ${escapeHtml(b.id)}</span>
+          </td>
+          <td>
+            <span class="approver-tag">${escapeHtml(b.assignedApprover)}</span>
+          </td>
+          <td>
+            <span class="badge ${badgeClass}">${escapeHtml(b.status)}</span>
+            ${auditHtml}
+          </td>
+          <td>${actionCell}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function exportCSV() {
+    const headers = ['Booking ID', 'Venue', 'Event Date', 'Start Time', 'End Time', 'Lead Days', 'Requester Name', 'Requester Username', 'BCBP Group', 'Purpose', 'Approver Authority', 'Status', 'Signed Off By', 'Approver Username', 'Decision Timestamp', 'Note'];
+    const rows = bookings.map(b => [
+      b.id, b.venue, b.eventDate, formatTime12(b.startTime), formatTime12(b.endTime), b.leadDays,
+      b.requesterName, b.requesterUsername || '', b.department, b.purpose, b.assignedApprover,
+      b.status, b.decisionBy || '', b.decisionUsername || '', b.decisionAt || '', b.decisionNote || ''
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+    const blob = new Blob([headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    triggerDownload(blob, 'facility-bookings.csv');
+  }
+
+  function exportJSON() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      approverAuthority: APPROVER_AUTHORITY_LABEL,
+      fixedSchedules: FIXED_SCHEDULES,
+      users,
+      bookings
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    triggerDownload(blob, 'facility-bookings-backup.json');
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Initialize Dates & Session
+  const dateInput = document.getElementById('eventDate');
+  dateInput.min = addDaysISO(3);
+  dateInput.value = addDaysISO(5);
+
+  applySessionUI();
+</script>
+</body>
+</html>
